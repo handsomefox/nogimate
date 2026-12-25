@@ -3,10 +3,10 @@
 [![CI](https://github.com/handsomefox/nogimate/actions/workflows/ci.yml/badge.svg)](https://github.com/handsomefox/nogimate/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-A small Windows app for the GIGABYTE GAMING A16 (GA63H) that sets the power profile and the battery charge limit, and shows what the laptop is doing. It replaces GiMATE and needs no Gigabyte software.
+A small Windows app for the GIGABYTE GAMING A16 3VH (GA63VH) that sets the power profile and the battery charge limit, and shows what the laptop is doing. It replaces GiMATE and needs no Gigabyte software.
 
-> [!WARNING]
-> Version 0.1.0 has not run on the real laptop. It was tested in a virtual machine against a simulated firmware built from the laptop family's ACPI tables. [Tests for the real laptop](docs/laptop-tests.md) lists what is still open.
+> [!NOTE]
+> The app runs on a GAMING A16 3VH with BIOS FB0C, but not everything is confirmed there yet. [Tests for the real laptop](docs/laptop-tests.md) lists what is still open.
 
 ## What it does
 
@@ -55,23 +55,18 @@ The app needs the Microsoft Visual C++ Redistributable for x64, which most Windo
 
 Do not run it next to GiMATE. Both write the same settings, and the last one wins.
 
-### Remove an older definition of the firmware interface
-
-Windows needs a description of the firmware's methods, the WMI classes `GB_WMIACPI_Get` and `GB_WMIACPI_Set`. The app registers them when they are missing, and uses the ones GiMATE left behind when they are complete. If the app reports an older definition without a method it needs, delete both classes in PowerShell as an administrator:
-
-```powershell
-([wmiclass]'root\wmi:GB_WMIACPI_Get').Delete()
-([wmiclass]'root\wmi:GB_WMIACPI_Set').Delete()
-```
-
-Then start nogimate again. It registers its own.
-
 ### Uninstall
 
 1. Choose **100%** under **Stop charging at**, unless you want to keep the limit.
 2. Clear **Reapply my profile and charge limit**.
 3. Delete the folder you unpacked.
-4. To remove the saved choices too, delete the registry key `HKEY_LOCAL_MACHINE\SOFTWARE\nogimate`.
+4. To remove the saved choices and the WMI classes too, run this in Windows PowerShell as an administrator:
+
+    ```powershell
+    Remove-Item HKLM:\SOFTWARE\nogimate -Recurse
+    ([wmiclass]'root\wmi:Nogimate_Get').Delete()
+    ([wmiclass]'root\wmi:Nogimate_Set').Delete()
+    ```
 
 ## Updates
 

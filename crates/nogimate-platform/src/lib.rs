@@ -73,10 +73,6 @@ pub enum ConnectError {
         "Windows shows no firmware interface. The BIOS may not offer it, or its device is turned off."
     )]
     NoInstance,
-    #[error(
-        "Another program registered an older definition of the firmware interface without {0}. The README says how to remove it."
-    )]
-    Incomplete(String),
     #[error("Could not reach the firmware: {0}")]
     Windows(String),
 }

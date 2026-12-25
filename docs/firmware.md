@@ -1,6 +1,6 @@
 # The firmware interface
 
-This page describes the ACPI-WMI methods that nogimate uses, and the ones it leaves out on purpose. The source is the DSDT of a GAMING A16 3VH in [orpheus497/gigabyte-laptop-wmi](https://github.com/orpheus497/gigabyte-laptop-wmi). The GA63H may differ from it. [Tests for the real laptop](laptop-tests.md) lists what to compare.
+This page describes the ACPI-WMI methods that nogimate uses, and the ones it leaves out on purpose. The source is the DSDT of a GAMING A16 3VH in [orpheus497/gigabyte-laptop-wmi](https://github.com/orpheus497/gigabyte-laptop-wmi). That dump is from BIOS FB03. [Tests for the real laptop](laptop-tests.md) lists what is confirmed on FB0C.
 
 ## Classes and methods
 
@@ -8,10 +8,12 @@ The firmware has one WMI device, `PNP0C14` with the UID `DCK`. It has two method
 
 | Class | GUID | DSDT method | Job |
 | --- | --- | --- | --- |
-| `GB_WMIACPI_Get` | `ABBC0F6F-8EA1-11D1-00A0-C90629100000` | `WMBC` | Read |
-| `GB_WMIACPI_Set` | `ABBC0F75-8EA1-11D1-00A0-C90629100000` | `WMBD` | Write |
+| `Nogimate_Get` | `ABBC0F6F-8EA1-11D1-00A0-C90629100000` | `WMBC` | Read |
+| `Nogimate_Set` | `ABBC0F75-8EA1-11D1-00A0-C90629100000` | `WMBD` | Write |
 
-The firmware publishes the GUIDs but not the class definitions, so Windows needs those from somewhere else. GiMATE brings them, and its uninstaller deletes them. nogimate registers [`firmware.mof`](../crates/nogimate-core/src/firmware.mof) when either class is missing.
+The firmware publishes the GUIDs but not the class definitions, so Windows needs those from somewhere else. nogimate registers [`firmware.mof`](../crates/nogimate-core/src/firmware.mof) when either class is missing or lacks a method.
+
+GiMATE registers `GB_WMIACPI_Get` and `GB_WMIACPI_Set` for the same GUIDs. nogimate does not use them. They lack the getter `0x57`, and GiMATE's uninstaller can delete them at any time. Both sets of classes work side by side.
 
 `WMBC` returns its argument for an id it does not know. A getter that is not implemented can therefore look like it worked.
 

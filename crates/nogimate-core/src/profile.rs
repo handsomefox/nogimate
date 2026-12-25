@@ -118,14 +118,7 @@ impl Profile {
     pub fn apply(self, firmware: &impl Firmware) -> Result<(), FirmwareError> {
         write_checked(firmware, Setter::PowerMode, self.power_mode())?;
         for (setter, value) in self.fan_writes() {
-            match write_checked(firmware, setter, value) {
-                // The class came from GiMATE, which declares no getter for
-                // this one. The write itself went through.
-                Err(FirmwareError::Missing(method)) if method == Getter::QuietFan.method() => {
-                    tracing::warn!("cannot read back {}: {method} is missing", setter.method());
-                }
-                other => other?,
-            }
+            write_checked(firmware, setter, value)?;
         }
         Ok(())
     }
@@ -243,13 +236,5 @@ mod tests {
                 ..
             })
         ));
-    }
-
-    #[test]
-    fn works_with_gimates_classes() {
-        let firmware = SimFirmware::new();
-        firmware.remove(Getter::QuietFan);
-        Profile::Quiet.apply(&firmware).expect("applies");
-        assert!(read_fan_mode(&firmware).is_err());
     }
 }

@@ -27,8 +27,8 @@ pub struct WmiFirmware {
     set_path: String,
 }
 
-/// Connects to the firmware. The WMI classes are registered first when Windows
-/// has neither of them, which is the case without `GiMATE`.
+/// Connects to the firmware, and registers the WMI classes first when Windows
+/// does not have them as [`SCHEMA`] declares them.
 ///
 /// # Errors
 /// Returns why the firmware cannot be used.
@@ -40,31 +40,15 @@ pub fn connect() -> Result<WmiFirmware, ConnectError> {
         return Err(ConnectError::NotElevated);
     }
     let connection = WMIConnection::with_namespace_path(r"ROOT\WMI").map_err(|e| failed(&e))?;
-    if find_class(&connection, GET_CLASS)?.is_none()
-        || find_class(&connection, SET_CLASS)?.is_none()
-    {
+    let mut found = classes(&connection)?;
+    if found.is_none() {
         tracing::info!("registering the firmware's WMI classes");
         register_schema()?;
+        found = classes(&connection)?;
     }
-    let get_class = require_class(&connection, GET_CLASS)?;
-    let set_class = require_class(&connection, SET_CLASS)?;
-    // GiMATE's class has no getter for the quiet fan switch. The profile
-    // still works with it, so that one may be missing.
-    let getters = Getter::ALL
-        .into_iter()
-        .filter(|getter| *getter != Getter::QuietFan)
-        .map(|getter| (&get_class, getter.method()));
-    let setters = Setter::ALL
-        .into_iter()
-        .map(|setter| (&set_class, setter.method()));
-    let missing: Vec<_> = getters
-        .chain(setters)
-        .filter(|(class, method)| !has_method(class, method))
-        .map(|(_, method)| method)
-        .collect();
-    if !missing.is_empty() {
-        return Err(ConnectError::Incomplete(missing.join(", ")));
-    }
+    let (get_class, set_class) = found.ok_or_else(|| {
+        ConnectError::Windows("the WMI classes are missing after registering them".to_owned())
+    })?;
     Ok(WmiFirmware {
         get_path: instance_path(&connection, GET_CLASS)?,
         set_path: instance_path(&connection, SET_CLASS)?,
@@ -72,6 +56,26 @@ pub fn connect() -> Result<WmiFirmware, ConnectError> {
         set_class,
         connection,
     })
+}
+
+/// Both classes, unless one is missing or lacks a method, as after an update
+/// that added one.
+fn classes(
+    connection: &WMIConnection,
+) -> Result<Option<(IWbemClassWrapper, IWbemClassWrapper)>, ConnectError> {
+    let (Some(get_class), Some(set_class)) = (
+        find_class(connection, GET_CLASS)?,
+        find_class(connection, SET_CLASS)?,
+    ) else {
+        return Ok(None);
+    };
+    let complete = Getter::ALL
+        .into_iter()
+        .all(|getter| has_method(&get_class, getter.method()))
+        && Setter::ALL
+            .into_iter()
+            .all(|setter| has_method(&set_class, setter.method()));
+    Ok(complete.then_some((get_class, set_class)))
 }
 
 fn failed(error: &WMIError) -> ConnectError {
@@ -100,14 +104,6 @@ fn find_class(
         }
         Err(error) => Err(failed(&error)),
     }
-}
-
-fn require_class(
-    connection: &WMIConnection,
-    class: &str,
-) -> Result<IWbemClassWrapper, ConnectError> {
-    find_class(connection, class)?
-        .ok_or_else(|| ConnectError::Windows(format!("{class} is missing after registering it")))
 }
 
 fn has_method(class: &IWbemClassWrapper, method: &str) -> bool {

@@ -14,7 +14,6 @@ pub struct SimFirmware {
     writes: RefCell<Vec<(Setter, u8)>>,
     ignored: RefCell<HashSet<Setter>>,
     failing: RefCell<HashSet<Setter>>,
-    missing: RefCell<HashSet<Getter>>,
     delay: Cell<u32>,
     pending: RefCell<VecDeque<(u32, Getter, u32)>>,
 }
@@ -66,11 +65,6 @@ impl SimFirmware {
         self.failing.borrow_mut().remove(&setter);
     }
 
-    /// Removes a getter, as in GiMATE's class definitions.
-    pub fn remove(&self, getter: Getter) {
-        self.missing.borrow_mut().insert(getter);
-    }
-
     /// Makes each write readable only after `settles` waits.
     pub fn delay_writes(&self, settles: u32) {
         self.delay.set(settles);
@@ -87,9 +81,6 @@ impl SimFirmware {
 
 impl Firmware for SimFirmware {
     fn get(&self, getter: Getter) -> Result<u32, FirmwareError> {
-        if self.missing.borrow().contains(&getter) {
-            return Err(FirmwareError::Missing(getter.method()));
-        }
         self.fields
             .borrow()
             .get(&getter)

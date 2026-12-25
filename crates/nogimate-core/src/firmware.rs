@@ -9,13 +9,16 @@
 //! writes the MUX mode to CMOS. No type here can name either one, and
 //! [`SCHEMA`] does not declare them.
 
-/// The WMI class definitions registered when Windows does not have them.
+/// The WMI class definitions, registered when Windows lacks them or has an
+/// older version.
 pub const SCHEMA: &str = include_str!("firmware.mof");
 
-/// The WMI class that holds the getters.
-pub const GET_CLASS: &str = "GB_WMIACPI_Get";
+/// The WMI class that holds the getters. The names are nogimate's own: `GiMATE`
+/// registers `GB_WMIACPI_Get` and `GB_WMIACPI_Set` for the same GUIDs, without
+/// one of these getters, and its uninstaller can delete them.
+pub const GET_CLASS: &str = "Nogimate_Get";
 /// The WMI class that holds the setters.
-pub const SET_CLASS: &str = "GB_WMIACPI_Set";
+pub const SET_CLASS: &str = "Nogimate_Set";
 
 /// A value nogimate reads from the firmware.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

@@ -1,12 +1,12 @@
-// Describes the laptop's ACPI-WMI method blocks to Windows, so that
-// root\wmi exposes them as GB_WMIACPI_Get and GB_WMIACPI_Set. The firmware
-// only publishes the GUIDs. GiMATE normally brings the class definitions, and
-// its uninstaller takes them away again.
+// Describes the laptop's ACPI-WMI method blocks to Windows. The firmware only
+// publishes the GUIDs, so root\wmi exposes its methods through these classes.
+// GiMATE registers GB_WMIACPI_Get and GB_WMIACPI_Set for the same GUIDs. Both
+// sets can exist side by side.
 //
 // Only the methods nogimate calls are declared. SetNvPowerConfig (81) and
 // SetPEG2orSG2 (230) are left out on purpose: see docs/firmware.md.
-// Signatures match the classes GiMATE registers. GetNvThermalTarget (87) is
-// the exception: GiMATE does not declare it, but the firmware implements it.
+// GetNvThermalTarget (87) is missing from GiMATE's class, but the firmware
+// implements it.
 //
 // Keep this file ASCII: the MOF compiler reads it as ASCII.
 #pragma namespace("\\\\.\\root\\WMI")
@@ -14,7 +14,7 @@
 [WMI, Dynamic, Provider("WmiProv"), Locale("MS\\0x409"),
  Description("Gigabyte ACPI-WMI getters"),
  guid("{ABBC0F6F-8EA1-11d1-00A0-C90629100000}")]
-class GB_WMIACPI_Get
+class Nogimate_Get
 {
     [key, read] string InstanceName;
     [read] boolean Active;
@@ -35,7 +35,7 @@ class GB_WMIACPI_Get
 [WMI, Dynamic, Provider("WmiProv"), Locale("MS\\0x409"),
  Description("Gigabyte ACPI-WMI setters"),
  guid("{ABBC0F75-8EA1-11d1-00A0-C90629100000}")]
-class GB_WMIACPI_Set
+class Nogimate_Set
 {
     [key, read] string InstanceName;
     [read] boolean Active;

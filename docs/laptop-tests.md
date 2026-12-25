@@ -1,6 +1,13 @@
 # Tests for the real laptop
 
-nogimate was written from the ACPI tables of a related model and tested against a simulated firmware in a virtual machine. These points need the GA63H itself. Uninstall GiMATE before you start.
+nogimate was tested against a simulated firmware in a virtual machine. These points need the laptop itself. Uninstall GiMATE before you start.
+
+Version 0.1.0 confirmed these on a GAMING A16 3VH (GA63VH) with BIOS FB0C:
+
+- The app recognizes the laptop, and the firmware calls work.
+- The firmware reports the barrel adapter as an adapter, so Performance is available.
+- Every write that was read back held: the charge limit, and the fan switches of Balanced and Performance except `0x57`.
+- The app finds Discrete mode from the GPU that drives the panel, and the panel runs at 165 Hz.
 
 ## First start
 
