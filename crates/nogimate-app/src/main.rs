@@ -45,8 +45,8 @@ fn main() -> eframe::Result {
             .with_icon(app_icon()),
         ..Default::default()
     };
-    // The guard lives only for the window, so an updated copy started below
-    // finds the lock free.
+    // The window owns the guard, so an updated copy started below finds the
+    // lock free.
     let result = {
         let Some(instance) = enter() else {
             return Ok(());
@@ -59,7 +59,7 @@ fn main() -> eframe::Result {
                 if let Some(guard) = &instance {
                     bring_forward_on_activate(guard, &cc.egui_ctx);
                 }
-                Ok(Box::new(app::NogimateApp::new(cc, logs_dir)))
+                Ok(Box::new(app::NogimateApp::new(cc, logs_dir, instance)))
             }),
         )
     };
@@ -123,7 +123,7 @@ fn acquire() -> Option<Option<app_instance::Guard>> {
 /// Starts this executable again with administrator rights, which every
 /// firmware call needs. Returns false when the user declined the prompt; the
 /// window then opens with what it can read without them.
-pub(crate) fn start_elevated() -> bool {
+fn start_elevated() -> bool {
     let started = std::env::current_exe()
         .map_err(app_elevation::Error::from)
         .and_then(|executable| app_elevation::Command::new(executable).spawn());
@@ -144,6 +144,21 @@ pub(crate) fn start_elevated() -> bool {
             false
         }
     }
+}
+
+/// Moves an open window to a copy with administrator rights. That copy needs
+/// the lock, so the window gives it up first and takes it back when the user
+/// declines. Returns whether the window should close.
+pub(crate) fn hand_over(instance: &mut Option<app_instance::Guard>, ctx: &egui::Context) -> bool {
+    *instance = None;
+    if start_elevated() {
+        return true;
+    }
+    *instance = acquire().flatten();
+    if let Some(guard) = instance {
+        bring_forward_on_activate(guard, ctx);
+    }
+    false
 }
 
 /// Restores and focuses the window whenever another launch signals.

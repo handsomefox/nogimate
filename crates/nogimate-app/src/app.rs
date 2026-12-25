@@ -41,6 +41,8 @@ pub(crate) struct NogimateApp {
     /// Why the last command failed, where no status line says it.
     error: Option<String>,
     logs_dir: Option<PathBuf>,
+    /// Keeps this the only window.
+    instance: Option<app_instance::Guard>,
     updater: app_update::Updater,
     update_settings: app_update::Settings,
     update_open: bool,
@@ -48,7 +50,11 @@ pub(crate) struct NogimateApp {
 }
 
 impl NogimateApp {
-    pub(crate) fn new(cc: &eframe::CreationContext<'_>, logs_dir: Option<PathBuf>) -> Self {
+    pub(crate) fn new(
+        cc: &eframe::CreationContext<'_>,
+        logs_dir: Option<PathBuf>,
+        instance: Option<app_instance::Guard>,
+    ) -> Self {
         theme::apply(&cc.egui_ctx);
         let update_settings = cc
             .storage
@@ -66,6 +72,7 @@ impl NogimateApp {
             requested: None,
             error: None,
             logs_dir,
+            instance,
             updater: app_update::Updater::new(crate::APP_INFO, {
                 let ctx = cc.egui_ctx.clone();
                 move || ctx.request_repaint()
@@ -211,7 +218,7 @@ impl NogimateApp {
         if let Some(command) = command {
             self.run(command);
         }
-        if elevate && crate::start_elevated() {
+        if elevate && crate::hand_over(&mut self.instance, root.ctx()) {
             root.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
         }
     }

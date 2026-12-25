@@ -80,7 +80,10 @@ fn profile_record(record: &ApplyRecord<Profile>, started_at: u64, clock: &Clock)
 fn fan_curve(status: &ProfileStatus<'_>) -> Line {
     let applied = status
         .record
-        .filter(|record| record.outcome == Outcome::Applied)
+        // A restart resets the fan curve, which is no surprise.
+        .filter(|record| {
+            record.outcome == Outcome::Applied && !record.is_from_earlier_start(status.started_at)
+        })
         .map(|record| record.applied);
     match status.fan_mode {
         Ok(FanMode::Profile(found)) if applied.is_none_or(|applied| applied == *found) => (
@@ -148,7 +151,7 @@ pub(crate) fn charge_limit(
         lines.push((
             Tone::Warning,
             format!(
-                "You chose {}%. Something else changed it since.",
+                "You chose {}%, but the firmware does not hold it. Choose it again to apply it.",
                 chosen.percent()
             ),
         ));
@@ -258,7 +261,16 @@ mod tests {
         let lines = lines(&record, fan, PowerSource::Adapter, NOON - 60);
         assert_eq!(lines[0].0, Tone::Warning);
         assert!(lines[0].1.contains("before Windows started"));
+        assert_eq!(lines[1].0, Tone::Muted);
+    }
+
+    #[test]
+    fn a_changed_fan_curve_is_pointed_out() {
+        let record = record(Profile::Performance, Outcome::Applied);
+        let fan = FanMode::Profile(Profile::Balanced);
+        let lines = lines(&record, fan, PowerSource::Adapter, 0);
         assert_eq!(lines[1].0, Tone::Warning);
+        assert!(lines[1].1.contains("Something else changed it"));
     }
 
     #[test]
