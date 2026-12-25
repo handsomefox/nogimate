@@ -1,0 +1,18 @@
+[package]
+name = "nogimate-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Portable logic for nogimate: the firmware method table, profiles, the charge limit, and when to reapply them"
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

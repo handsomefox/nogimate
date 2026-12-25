@@ -1,0 +1,35 @@
+[package]
+name = "nogimate-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "egui desktop application for nogimate"
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "nogimate"
+path = "src/main.rs"
+
+[dependencies]
+app-diagnostics.workspace = true
+app-elevation.workspace = true
+app-folders.workspace = true
+app-instance.workspace = true
+app-update.workspace = true
+app-update-ui.workspace = true
+nogimate-core = { version = "=0.1.0", path = "../nogimate-core" }
+nogimate-platform = { version = "=0.1.0", path = "../nogimate-platform" }
+crossbeam-channel.workspace = true
+eframe.workspace = true
+image.workspace = true
+jiff.workspace = true
+tracing.workspace = true
+
+[build-dependencies]
+embed-resource = "=3.0.12"
+
+[package.metadata.cargo-machete]
+ignored = ["embed-resource"]

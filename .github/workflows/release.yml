@@ -1,0 +1,31 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing v* tag to rebuild and publish; leave empty for a dry run
+        required: false
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: release-${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release
+    permissions:
+      attestations: write # Publish provenance for each release asset.
+      contents: write # Create the GitHub release and upload assets.
+      id-token: write # Request the OIDC identity used for provenance.
+    uses: handsomefox/app-workflows/.github/workflows/release.yml@d93c7c0b7ea35383380441a0db8b19f82c74970d # v0.2.1
+    with:
+      package: nogimate-app
+      bin: nogimate
+      release-tag: ${{ inputs.release_tag }}

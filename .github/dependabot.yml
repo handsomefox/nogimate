@@ -1,0 +1,33 @@
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      # eframe and egui_extras must move together: a lone eframe bump fails to build.
+      egui:
+        patterns:
+          - eframe
+          - egui
+          - egui_extras
+          - "egui-*"
+    ignore:
+      # The app-internals crates, which all five apps move to a new tag together by hand.
+      # While the cooldown hides a new tag, Dependabot tries to move them back to an older one.
+      - dependency-name: "app-*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      actions:
+        patterns:
+          - "*"

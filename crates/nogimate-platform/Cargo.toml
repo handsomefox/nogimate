@@ -1,0 +1,46 @@
+[package]
+name = "nogimate-platform"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Windows integration for nogimate: ACPI-WMI, NVML, battery, display, power events, and the background task"
+
+[lints]
+workspace = true
+
+[dependencies]
+nogimate-core = { version = "=0.1.0", path = "../nogimate-core" }
+app-folders.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[target."cfg(windows)".dependencies]
+app-elevation.workspace = true
+nvml-wrapper = "=0.13.0"
+serde.workspace = true
+serde_json.workspace = true
+windows = { version = "=0.62.2", features = [
+    "Devices_Power",
+    "System_Power",
+    "Win32_Devices_DeviceAndDriverInstallation",
+    "Win32_Devices_Display",
+    "Win32_Devices_Properties",
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Security",
+    "Win32_Security_Authentication_Identity",
+    "Win32_System_Com",
+    "Win32_System_Ole",
+    "Win32_System_Power",
+    "Win32_System_SystemInformation",
+    "Win32_System_SystemServices",
+    "Win32_System_TaskScheduler",
+    "Win32_System_Threading",
+    "Win32_System_Variant",
+    "Win32_System_Wmi",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+windows-registry = "=0.100.0"
+wmi = { version = "=0.18.4", default-features = false }
