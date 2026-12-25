@@ -33,7 +33,7 @@ The window reads everything every two seconds while it is on screen, and nothing
 
 **It cannot call the two firmware methods that can leave you without a GPU.** `SetNvPowerConfig` can cut the NVIDIA GPU's power, and one of its values stays in CMOS across restarts. `SetPEG2orSG2` changes the GPU mode for the next start. The app has no name for either one, in its code or in the WMI class it registers.
 
-**It reads back every write that has a getter, and shows a mismatch as a failure.** The power limits of a profile have no getter. For those, the app shows when it last applied the profile, and the limit that the NVIDIA driver enforces right now. A value it cannot read shows the reason, never a guess.
+**It reads back every write that has a getter, and shows a mismatch as a failure.** The power limits of a profile have no getter. For those, the app shows when it last applied the profile, and the limit that the NVIDIA driver enforces right now. A value it cannot read shows the reason, never a guess. The CPU temperature is the firmware's own slow average, and the window says so.
 
 **It leaves other computers alone.** If the model is not a GIGABYTE GAMING A16, the app does not touch the firmware.
 

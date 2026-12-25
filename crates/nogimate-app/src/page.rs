@@ -17,6 +17,10 @@ use crate::status::{self, Clock, Line, ProfileStatus, Tone};
 use crate::theme;
 use crate::worker::{Command, FirmwareReadings, Snapshot};
 
+/// `CTMP` held one value for two minutes on a sibling model while the CPU's
+/// own sensor moved by 20 degrees.
+const CPU_TEMPERATURE_NOTE: &str =
+    "The CPU temperature is the firmware's slow average. It runs minutes behind.";
 /// The height of the charge and power bars.
 const BAR: f32 = 34.0;
 /// The first column's part of the width, the same in both rows.
@@ -130,6 +134,10 @@ pub(crate) fn monitor(ui: &mut egui::Ui, snapshot: &Snapshot, history: &History,
                     heading(ui, title);
                     for (series, value) in series.iter().zip(&values) {
                         value_row(ui, series.label, series.color, value);
+                    }
+                    if series[0].metric == Metric::CpuTemperature && values[0].is_ok() {
+                        ui.add_space(theme::SPACE_XS);
+                        small(ui, CPU_TEMPERATURE_NOTE);
                     }
                 },
             );
@@ -440,6 +448,10 @@ fn now(ui: &mut egui::Ui, snapshot: &Snapshot) {
                 ui.end_row();
             }
         });
+    if readings.cpu_temperature.is_ok() {
+        ui.add_space(theme::SPACE_XS);
+        small(ui, CPU_TEMPERATURE_NOTE);
+    }
 }
 
 /// The GPU's draw as a bar that ends at its limit, in the color of the profile
@@ -474,6 +486,14 @@ fn bar_text(ui: &egui::Ui, bar: egui::Rect, text: &str) {
         text,
         FontId::new(theme::FONT_HEADING, theme::bold()),
         theme::TEXT,
+    );
+}
+
+fn small(ui: &mut egui::Ui, text: &str) {
+    ui.label(
+        RichText::new(text)
+            .color(theme::MUTED)
+            .size(theme::FONT_SMALL),
     );
 }
 

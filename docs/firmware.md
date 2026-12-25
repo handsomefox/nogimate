@@ -28,7 +28,7 @@ GiMATE registers `GB_WMIACPI_Get` and `GB_WMIACPI_Set` for the same GUIDs. nogim
 | `0x6A` | `ADJF` | Fixed fan speed, 0 in every profile |
 | `0x71` | `FANB` | Unrestricted fan curve, 0 or 1 |
 | `0xA2` | `ACST` | USB-C charging: the EC's power source masked with 4. Read-only |
-| `0xE1` | `CTMP` | CPU temperature in °C. Read-only |
+| `0xE1` | `CTMP` | Slow average of the CPU temperature in °C. Read-only |
 | `0xE4`, `0xE5` | `RPM1`, `RPM2` | CPU and GPU fan speed in RPM. Read-only |
 | `0xE6` | CMOS `0xD0` | GPU mode for the next start. nogimate only reads it |
 | `0xED` | several | Power limits of a profile. Write-only |
@@ -69,6 +69,10 @@ The projects disagree on the policy value. GigabyteA16Tuner writes 1. The other 
 **`0xE6` as a setter, `SetPEG2orSG2`.** It changes the GPU mode for the next start.
 
 **`0xE2`, `getGpuTemp1`.** It returns the EC field `SKTC`, not the GPU's temperature. nogimate asks the NVIDIA driver instead.
+
+## The CPU temperature runs minutes behind
+
+`CTMP` is not a live reading. The Linux project loaded every core of a GAMING A16 5TH for two minutes. `CTMP` stayed at 66 °C for all 120 samples, while the CPU's own sensor went from 78 to 86 and down to 65 °C. The 3VH shows the same flat line. The fans still follow the real load, because the EC does not use this value for them. Windows has no documented way to read the CPU's own sensor without a kernel driver.
 
 ## The GPU mode in use
 

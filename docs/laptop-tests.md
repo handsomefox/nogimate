@@ -12,7 +12,7 @@ Version 0.1.0 confirmed these on a GAMING A16 3VH (GA63VH) with BIOS FB0C:
 ## First start
 
 1. Run `nogimate.exe` and accept the administrator prompt. The header names the laptop, and no yellow banner shows. If the app says that this is not a GAMING A16, the model strings differ from what it expects. The newest log has them on the line that starts with `running on`.
-2. Compare the temperatures and fan speeds with a tool you trust, such as HWiNFO.
+2. Compare the GPU temperature and the fan speeds with a tool you trust, such as HWiNFO. The CPU temperature runs minutes behind.
 3. Restart Windows and open the app again. The firmware values still show.
 
 ## Power profiles, on the adapter
