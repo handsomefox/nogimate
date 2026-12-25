@@ -20,8 +20,8 @@ app-folders.workspace = true
 app-instance.workspace = true
 app-update.workspace = true
 app-update-ui.workspace = true
-nogimate-core = { version = "=0.1.0", path = "../nogimate-core" }
-nogimate-platform = { version = "=0.1.0", path = "../nogimate-platform" }
+nogimate-core = { version = "=0.1.1", path = "../nogimate-core" }
+nogimate-platform = { version = "=0.1.1", path = "../nogimate-platform" }
 crossbeam-channel.workspace = true
 eframe.workspace = true
 image.workspace = true

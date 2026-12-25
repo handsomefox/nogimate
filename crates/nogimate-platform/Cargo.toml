@@ -10,7 +10,7 @@ description = "Windows integration for nogimate: ACPI-WMI, NVML, battery, displa
 workspace = true
 
 [dependencies]
-nogimate-core = { version = "=0.1.0", path = "../nogimate-core" }
+nogimate-core = { version = "=0.1.1", path = "../nogimate-core" }
 app-folders.workspace = true
 thiserror.workspace = true
 tracing.workspace = true

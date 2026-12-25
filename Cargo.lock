@@ -1863,7 +1863,7 @@ dependencies = [
 
 [[package]]
 name = "nogimate-app"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "app-diagnostics",
  "app-elevation",
@@ -1883,7 +1883,7 @@ dependencies = [
 
 [[package]]
 name = "nogimate-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -1893,7 +1893,7 @@ dependencies = [
 
 [[package]]
 name = "nogimate-platform"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "app-elevation",
  "app-folders",

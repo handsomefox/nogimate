@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- The fan curve can be read on a laptop that had GiMATE. The app registers its own WMI classes, `Nogimate_Get` and `Nogimate_Set`, and does not use the ones that GiMATE leaves behind.
+- The window says that the CPU temperature is the firmware's slow average, which runs minutes behind.
+
 ## 0.1.0
 
 The first release, for the GIGABYTE GAMING A16 (GA63H). It was tested against a simulated firmware and has not run on the real laptop. The [laptop tests](https://github.com/handsomefox/nogimate/blob/main/docs/laptop-tests.md) list what is still open.
