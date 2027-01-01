@@ -8,7 +8,7 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use windows::Win32::Foundation::{ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND};
+use windows::Win32::Foundation::{ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND, WIN32_ERROR};
 use windows::Win32::Security::Authentication::Identity::{GetUserNameExW, NameSamCompatible};
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance};
 use windows::Win32::System::TaskScheduler::{
@@ -17,7 +17,7 @@ use windows::Win32::System::TaskScheduler::{
 };
 use windows::Win32::System::Variant::VARIANT;
 use windows::Win32::UI::Shell::{FOLDERID_ProgramFiles, KF_FLAG_DEFAULT, SHGetKnownFolderPath};
-use windows::core::{BSTR, HRESULT, PWSTR};
+use windows::core::{BSTR, PWSTR};
 
 use crate::Background;
 
@@ -200,7 +200,7 @@ fn find_task() -> Result<Option<IRegisteredTask>, String> {
         Ok(task) => Ok(Some(task)),
         Err(error)
             if [ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND]
-                .map(|code| HRESULT::from_win32(code.0))
+                .map(WIN32_ERROR::to_hresult)
                 .contains(&error.code()) =>
         {
             Ok(None)
@@ -245,7 +245,7 @@ fn user_name() -> Result<String, String> {
             &raw mut length,
         )
     };
-    if !found {
+    if found == 0 {
         return Err("could not find the current user's name".to_owned());
     }
     let name = buffer.get(..length as usize).unwrap_or_default();

@@ -13,20 +13,20 @@ license = "MIT"
 repository = "https://github.com/handsomefox/nogimate"
 
 [workspace.dependencies]
-app-diagnostics = { git = "https://github.com/handsomefox/app-internals", tag = "v0.3.1", version = "=0.3.1" }
-app-elevation = { git = "https://github.com/handsomefox/app-internals", tag = "v0.3.1", version = "=0.3.1" }
-app-folders = { git = "https://github.com/handsomefox/app-internals", tag = "v0.3.1", version = "=0.3.1" }
-app-instance = { git = "https://github.com/handsomefox/app-internals", tag = "v0.3.1", version = "=0.3.1" }
-app-update = { git = "https://github.com/handsomefox/app-internals", tag = "v0.3.1", version = "=0.3.1" }
-app-update-ui = { git = "https://github.com/handsomefox/app-internals", tag = "v0.3.1", version = "=0.3.1" }
+app-diagnostics = { git = "https://github.com/handsomefox/app-internals", tag = "v0.5.0", version = "=0.5.0" }
+app-elevation = { git = "https://github.com/handsomefox/app-internals", tag = "v0.5.0", version = "=0.5.0" }
+app-folders = { git = "https://github.com/handsomefox/app-internals", tag = "v0.5.0", version = "=0.5.0" }
+app-instance = { git = "https://github.com/handsomefox/app-internals", tag = "v0.5.0", version = "=0.5.0" }
+app-update = { git = "https://github.com/handsomefox/app-internals", tag = "v0.5.0", version = "=0.5.0" }
+app-update-ui = { git = "https://github.com/handsomefox/app-internals", tag = "v0.5.0", version = "=0.5.0" }
 crossbeam-channel = "=0.5.17"
-eframe = { version = "=0.37.0", default-features = false, features = ["clipboard", "default_fonts", "glow", "links", "persistence", "x11"] }
+eframe = { version = "=0.38.1", default-features = false, features = ["clipboard", "default_fonts", "glow", "links", "persistence", "x11"] }
 image = { version = "=0.25.10", default-features = false, features = ["png"] }
-jiff = "=1.0.3"
+jiff = "=1.1.1"
 serde = { version = "=1.0.230", features = ["derive"] }
 serde_json = "=1.0.157"
-thiserror = "=2.0.21"
-tracing = "=0.1.44"
+thiserror = "=2.0.24"
+tracing = "=0.1.45"
 
 [profile.release]
 lto = "thin"

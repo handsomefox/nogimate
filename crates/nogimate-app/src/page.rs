@@ -430,6 +430,7 @@ fn now(ui: &mut egui::Ui, snapshot: &Snapshot) {
     ui.add_space(theme::SPACE_MD);
     egui::Grid::new("now")
         .num_columns(3)
+        .striped(false)
         .min_col_width(70.0)
         .spacing(vec2(18.0, 6.0))
         .show(ui, |ui| {

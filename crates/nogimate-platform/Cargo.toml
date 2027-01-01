@@ -20,7 +20,7 @@ app-elevation.workspace = true
 nvml-wrapper = "=0.13.0"
 serde.workspace = true
 serde_json.workspace = true
-windows = { version = "=0.62.2", features = [
+windows = { version = "=0.101.0", features = [
     "Devices_Power",
     "System_Power",
     "Win32_Devices_DeviceAndDriverInstallation",
@@ -42,5 +42,5 @@ windows = { version = "=0.62.2", features = [
     "Win32_UI_Shell",
     "Win32_UI_WindowsAndMessaging",
 ] }
-windows-registry = "=0.100.0"
+windows-registry = "=0.101.0"
 wmi = { version = "=0.18.4", default-features = false }
