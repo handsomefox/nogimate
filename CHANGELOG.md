@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- Use the app's Windows manifest, which earlier builds stored under a name that Windows ignores. It lets the app open paths longer than 260 characters on systems that allow them.
+- Update the libraries that draw the window, handle dates, and call Windows, along with smaller dependencies.
+
 ## 0.1.1
 
 - The fan curve can be read on a laptop that had GiMATE. The app registers its own WMI classes, `Nogimate_Get` and `Nogimate_Set`, and does not use the ones that GiMATE leaves behind.
